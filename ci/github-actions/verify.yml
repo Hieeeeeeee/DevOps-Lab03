@@ -1,0 +1,34 @@
+name: Verify Terraform locally
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'terraform-aws-lab/**'
+      - '.github/workflows/verify.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: terraform-aws-lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+      - name: Install locked providers without a backend
+        run: terraform init -backend=false -input=false -lockfile=readonly
+      - name: Validate configuration
+        run: terraform validate -no-color
+      - name: Run the offline test with mock providers
+        run: terraform test -filter=tests/configuration.tftest.hcl -no-color
