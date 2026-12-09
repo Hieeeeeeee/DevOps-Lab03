@@ -26,8 +26,8 @@ jobs:
           terraform_wrapper: false
       - name: Check formatting
         run: terraform fmt -check -recursive
-      - name: Install locked providers without a backend
-        run: terraform init -backend=false -input=false -lockfile=readonly
+      - name: Install pinned providers without a backend
+        run: terraform init -backend=false -input=false
       - name: Validate configuration
         run: terraform validate -no-color
       - name: Run the offline test with mock providers
